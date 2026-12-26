@@ -1,4 +1,12 @@
-import { ArrowRight, Package, Receipt, ShoppingCart, TriangleAlert, Users, Wallet } from "lucide-react";
+import {
+  ArrowRight,
+  Package,
+  Receipt,
+  ReceiptText,
+  ShoppingCart,
+  TriangleAlert,
+  Users,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { useStore } from "../context/store.js";
 import { formatDay, formatDateTime, formatMoney } from "../lib/format.js";
@@ -12,27 +20,21 @@ function Dashboard() {
   const recentes = vendas.slice(0, 5);
   const alertas = lowStock(produtos);
 
-  const cards = [
-    {
-      label: "Vendido hoje",
-      value: formatMoney(resumo.vendidoHoje),
-      detail: `${resumo.vendasHoje} venda(s) concluída(s)`,
-      icon: Wallet,
-    },
+  const fichas = [
     {
       label: "Vendido no mês",
       value: formatMoney(resumo.vendidoMes),
-      detail: `Ticket médio de ${formatMoney(resumo.ticketMedio)}`,
+      detail: `ticket médio de ${formatMoney(resumo.ticketMedio)}`,
       icon: Receipt,
     },
     {
-      label: "Clientes cadastrados",
+      label: "Clientes no fichário",
       value: resumo.totalClientes,
       detail: `${resumo.vendasConcluidas} vendas no histórico`,
       icon: Users,
     },
     {
-      label: "Unidades em estoque",
+      label: "Unidades na prateleira",
       value: resumo.unidadesEstoque,
       detail: `${resumo.totalProdutos} produtos · ${formatMoney(resumo.valorEstoque)} em mercadoria`,
       icon: Package,
@@ -41,37 +43,75 @@ function Dashboard() {
 
   return (
     <section className="page">
-      <div className="stat-grid">
-        {cards.map((card) => (
-          <article className="stat-card" key={card.label}>
-            <div className="stat-icon">
-              <card.icon size={20} aria-hidden />
-            </div>
-            <p className="stat-label">{card.label}</p>
-            <p className="stat-value">{card.value}</p>
-            <p className="stat-detail">{card.detail}</p>
-          </article>
-        ))}
+      <div className="day-ledger">
+        <article className="cash-sheet">
+          <span className="cash-stamp" aria-hidden>
+            caixa
+            <br />
+            aberto
+          </span>
+          <p className="cash-label">Entrou no caixa hoje</p>
+          <p className="cash-value">{formatMoney(resumo.vendidoHoje)}</p>
+          <p className="cash-detail">
+            {resumo.vendasHoje === 0
+              ? "nenhuma venda lançada ainda — o dia está em branco"
+              : resumo.vendasHoje === 1
+                ? "1 venda lançada na folha de hoje"
+                : `${resumo.vendasHoje} vendas lançadas na folha de hoje`}
+          </p>
+          <div className="cash-actions">
+            <Link to="/vendas" className="btn">
+              <ShoppingCart size={17} aria-hidden /> Abrir o balcão
+            </Link>
+            <Link to="/relatorios" className="btn btn-ghost">
+              Fechar o dia <ArrowRight size={16} aria-hidden />
+            </Link>
+          </div>
+        </article>
+
+        <div className="ficha-stack">
+          {fichas.map((ficha) => (
+            <article className="ficha" key={ficha.label}>
+              <span className="ficha-icon">
+                <ficha.icon size={20} aria-hidden />
+              </span>
+              <div className="ficha-body">
+                <p className="ficha-label">{ficha.label}</p>
+                <p className="ficha-value">{ficha.value}</p>
+                <p className="ficha-detail">{ficha.detail}</p>
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
 
       <div className="dashboard-grid">
         <article className="panel">
           <div className="panel-head">
-            <h2>Vendas dos últimos 7 dias</h2>
+            <h2>Fita da semana</h2>
             <Link to="/relatorios" className="text-link">
-              Ver relatórios <ArrowRight size={15} aria-hidden />
+              Relatórios <ArrowRight size={15} aria-hidden />
             </Link>
           </div>
-          <div className="bar-chart" role="img" aria-label="Gráfico de barras das vendas dos últimos sete dias">
-            {semana.map((dia) => (
-              <div className="bar-column" key={dia.data}>
+          <div
+            className="bar-chart"
+            role="img"
+            aria-label="Gráfico das vendas dos últimos sete dias"
+          >
+            {semana.map((dia, index) => (
+              <div
+                className={`bar-column${index === semana.length - 1 ? " hoje" : ""}`}
+                key={dia.data}
+              >
                 <span className="bar-value">{dia.total ? formatMoney(dia.total) : ""}</span>
                 <div
                   className="bar"
-                  style={{ height: `${Math.max(4, (dia.total / maiorDia) * 100)}%` }}
+                  style={{ height: `${Math.max(3, (dia.total / maiorDia) * 78)}%` }}
                   title={`${formatDay(dia.data)}: ${formatMoney(dia.total)}`}
                 />
-                <span className="bar-label">{formatDay(dia.data)}</span>
+                <span className="bar-label">
+                  {index === semana.length - 1 ? "hoje" : formatDay(dia.data)}
+                </span>
               </div>
             ))}
           </div>
@@ -79,7 +119,7 @@ function Dashboard() {
 
         <article className="panel">
           <div className="panel-head">
-            <h2>Estoque baixo</h2>
+            <h2>Repor na prateleira</h2>
             <Link to="/produtos" className="text-link">
               Produtos <ArrowRight size={15} aria-hidden />
             </Link>
@@ -88,25 +128,29 @@ function Dashboard() {
             <ul className="alert-list">
               {alertas.map((produto) => (
                 <li key={produto.id}>
-                  <TriangleAlert size={16} aria-hidden />
+                  <TriangleAlert size={17} aria-hidden />
                   <span>
                     <strong>{produto.nome}</strong>
                     <small>
-                      {produto.estoque} un. · mínimo de {produto.estoqueMinimo}
+                      restam {produto.estoque} un. · mínimo de {produto.estoqueMinimo}
                     </small>
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="empty">Nenhum produto abaixo do estoque mínimo.</p>
+            <div className="empty">
+              <Package size={26} aria-hidden />
+              <strong>Prateleira em ordem</strong>
+              Nenhum produto abaixo do estoque mínimo.
+            </div>
           )}
         </article>
       </div>
 
       <article className="panel">
         <div className="panel-head">
-          <h2>Vendas recentes</h2>
+          <h2>Últimos lançamentos</h2>
           <Link to="/vendas" className="text-link">
             Nova venda <ShoppingCart size={15} aria-hidden />
           </Link>
@@ -116,7 +160,7 @@ function Dashboard() {
             <table>
               <thead>
                 <tr>
-                  <th>Número</th>
+                  <th>Cupom</th>
                   <th>Data</th>
                   <th>Cliente</th>
                   <th>Pagamento</th>
@@ -143,7 +187,11 @@ function Dashboard() {
             </table>
           </div>
         ) : (
-          <p className="empty">Nenhuma venda registrada ainda.</p>
+          <div className="empty">
+            <ReceiptText size={26} aria-hidden />
+            <strong>Folha em branco</strong>
+            Nenhuma venda registrada ainda. A primeira sai pelo balcão.
+          </div>
         )}
       </article>
     </section>

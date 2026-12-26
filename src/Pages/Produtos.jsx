@@ -1,4 +1,4 @@
-import { Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { CheckCircle2, Package, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import Button from "../Components/Button.jsx";
 import { useStore } from "../context/store.js";
@@ -20,6 +20,8 @@ function Produtos() {
   const [busca, setBusca] = useState("");
   const [form, setForm] = useState(null);
   const [erro, setErro] = useState("");
+  const [feedback, setFeedback] = useState("");
+  const [confirmandoExclusao, setConfirmandoExclusao] = useState(null);
 
   const visiveis = useMemo(() => {
     const termo = busca.trim().toLowerCase();
@@ -63,8 +65,17 @@ function Produtos() {
       estoque,
       estoqueMinimo: Math.max(0, Number.parseInt(form.estoqueMinimo, 10) || 0),
     });
+    setFeedback(
+      form.id ? `"${form.nome.trim()}" atualizado na prateleira.` : `"${form.nome.trim()}" entrou na prateleira.`,
+    );
     setForm(null);
     setErro("");
+  }
+
+  function excluir(produto) {
+    deleteProduto(produto.id);
+    setConfirmandoExclusao(null);
+    setFeedback(`"${produto.nome}" saiu da prateleira.`);
   }
 
   function campo(nome) {
@@ -94,6 +105,13 @@ function Produtos() {
             </Button>
           </div>
         </div>
+
+        {feedback ? (
+          <div className="feedback feedback-sucesso" role="status" aria-live="polite">
+            <CheckCircle2 size={16} aria-hidden />
+            {feedback}
+          </div>
+        ) : null}
 
         {form ? (
           <form className="form-grid" onSubmit={salvar}>
@@ -183,14 +201,26 @@ function Produtos() {
                         >
                           <Pencil size={15} aria-hidden />
                         </button>
-                        <button
-                          type="button"
-                          className="icon-btn danger"
-                          title="Excluir produto"
-                          onClick={() => deleteProduto(produto.id)}
-                        >
-                          <Trash2 size={15} aria-hidden />
-                        </button>
+                        {confirmandoExclusao === produto.id ? (
+                          <button
+                            type="button"
+                            className="confirm-btn"
+                            onClick={() => excluir(produto)}
+                            onBlur={() => setConfirmandoExclusao(null)}
+                          >
+                            Excluir mesmo?
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            className="icon-btn danger"
+                            title="Excluir produto"
+                            aria-label={`Excluir ${produto.nome}`}
+                            onClick={() => setConfirmandoExclusao(produto.id)}
+                          >
+                            <Trash2 size={15} aria-hidden />
+                          </button>
+                        )}
                       </td>
                     </tr>
                   );
@@ -199,7 +229,13 @@ function Produtos() {
             </table>
           </div>
         ) : (
-          <p className="empty">Nenhum produto encontrado.</p>
+          <div className="empty">
+            <Package size={26} aria-hidden />
+            <strong>Prateleira vazia por aqui</strong>
+            {busca
+              ? `Nenhum produto combina com "${busca}".`
+              : "Cadastre o primeiro produto para começar a vender."}
+          </div>
         )}
       </article>
     </section>
