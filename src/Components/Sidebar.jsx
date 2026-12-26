@@ -1,40 +1,47 @@
-import { Home, Users, Package, FileText } from "lucide-react";
+import { BarChart3, LayoutDashboard, Package, ShoppingCart, Users } from "lucide-react";
 import { NavLink } from "react-router-dom";
+
+const links = [
+  { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
+  { to: "/vendas", label: "Vendas", icon: ShoppingCart },
+  { to: "/produtos", label: "Produtos", icon: Package },
+  { to: "/clientes", label: "Clientes", icon: Users },
+  { to: "/relatorios", label: "Relatórios", icon: BarChart3 },
+];
 
 function Sidebar() {
   return (
-    <div className="sidebar">
-      <h2>Menu</h2>
+    <aside className="sidebar">
+      <div className="brand">
+        <span className="brand-mark" aria-hidden>
+          SV
+        </span>
+        <span className="brand-text">
+          <strong>Sistema de Vendas</strong>
+          <small>controle comercial</small>
+        </span>
+      </div>
 
-      <nav>
+      <nav aria-label="Navegação principal">
         <ul>
-          <li>
-            <NavLink to="/Vendas">
-              <Home size={20} /> 
-              VENDA
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to="/Clientes">
-              <Users size={20} /> 
-              CLIENTES
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to="/Produtos">
-              <Package size={20} />
-               PRODUTOS
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to="/Relatorios">
-              <FileText size={20} />
-               RELATÓRIOS
-            </NavLink>
-          </li>
+          {links.map((link, index) => (
+            <li key={link.to}>
+              <NavLink to={link.to} end={link.end}>
+                <span className="nav-number">{String(index + 1).padStart(2, "0")}</span>
+                <link.icon size={19} strokeWidth={2.1} aria-hidden />
+                <span>{link.label}</span>
+              </NavLink>
+            </li>
+          ))}
         </ul>
       </nav>
-    </div>
+
+      <p className="sidebar-foot">
+        Dados salvos neste navegador.
+        <br />
+        Sem servidor, sem cadastro.
+      </p>
+    </aside>
   );
 }
 
