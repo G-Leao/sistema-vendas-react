@@ -1,8 +1,8 @@
-import { BarChart3, LayoutDashboard, Package, ShoppingCart, Users } from "lucide-react";
+import { BarChart3, LayoutDashboard, Package, ReceiptText, ShoppingCart, Users } from "lucide-react";
 import { NavLink } from "react-router-dom";
 
 const links = [
-  { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
+  { to: "/", label: "Caixa do dia", icon: LayoutDashboard, end: true },
   { to: "/vendas", label: "Vendas", icon: ShoppingCart },
   { to: "/produtos", label: "Produtos", icon: Package },
   { to: "/clientes", label: "Clientes", icon: Users },
@@ -14,11 +14,11 @@ function Sidebar() {
     <aside className="sidebar">
       <div className="brand">
         <span className="brand-mark" aria-hidden>
-          SV
+          <ReceiptText size={24} strokeWidth={2.2} />
         </span>
         <span className="brand-text">
-          <strong>Sistema de Vendas</strong>
-          <small>controle comercial</small>
+          <strong>Balcão</strong>
+          <small>sistema de vendas</small>
         </span>
       </div>
 
@@ -37,9 +37,11 @@ function Sidebar() {
       </nav>
 
       <p className="sidebar-foot">
-        Dados salvos neste navegador.
+        *** dados salvos
         <br />
-        Sem servidor, sem cadastro.
+        neste navegador ***
+        <br />
+        sem servidor, sem cadastro
       </p>
     </aside>
   );

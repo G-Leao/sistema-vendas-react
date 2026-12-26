@@ -1,4 +1,4 @@
-# Sistema de Vendas
+# Balcão — Sistema de Vendas
 
 Sistema de vendas para pequenas lojas, feito em **React + Vite**: ponto de
 venda com carrinho, cadastro de produtos e clientes, controle de estoque,
@@ -11,9 +11,10 @@ dashboard e relatórios — tudo rodando no navegador, sem servidor.
 
 ## O que funciona
 
-- **Dashboard** — vendido hoje e no mês, ticket médio, clientes, unidades e
-  valor em estoque, gráfico de vendas dos últimos 7 dias, alertas de estoque
-  baixo e vendas recentes. Todos os números vêm dos dados reais do sistema.
+- **Caixa do dia (Dashboard)** — folha do livro-caixa com o que entrou hoje,
+  fichas de mês/clientes/estoque, fita de vendas dos últimos 7 dias, alertas
+  de reposição e últimos cupons lançados. Todos os números vêm dos dados
+  reais do sistema.
 - **Ponto de venda (Vendas)** — busca de produtos, carrinho com quantidades,
   cliente opcional (ou "Consumidor final"), forma de pagamento
   (Pix, cartões, dinheiro, boleto), desconto percentual, subtotal/total no
@@ -28,8 +29,15 @@ dashboard e relatórios — tudo rodando no navegador, sem servidor.
   (formato pt-BR, pronto para Excel/Google Planilhas).
 - **Persistência local** — produtos, clientes e vendas ficam salvos no
   `localStorage` do navegador e sobrevivem ao fechar a aba.
-- **Responsivo** — no celular a navegação vira barra inferior e o cupom da
-  venda vai para baixo do catálogo.
+- **Identidade "Balcão"** — caixa registradora antiga + livro-caixa de
+  papelaria: papel creme pautado, verde-garrafa, latão e carimbo vermelho,
+  navegação em teclas físicas, produtos como etiquetas de preço com ilhós e
+  cupom térmico serrilhado com código de barras. Sem emoji, só ícones Lucide.
+- **UX de balcão** — tecla `/` pula para a busca no ponto de venda, ações
+  destrutivas pedem confirmação em dois toques, toda ação devolve feedback
+  visível e os estados vazios explicam o próximo passo.
+- **Responsivo** — no celular a navegação vira teclado fixo embaixo e o
+  total do cupom fica numa barra sempre à mão durante a venda.
 
 ## Stack
 

@@ -1,4 +1,5 @@
-import { Download, Eraser, RotateCcw } from "lucide-react";
+import { CheckCircle2, Download, Eraser, ReceiptText, RotateCcw, Trophy } from "lucide-react";
+import { useState } from "react";
 import Button from "../Components/Button.jsx";
 import { useStore } from "../context/store.js";
 import { formatMoney } from "../lib/format.js";
@@ -16,6 +17,8 @@ function Relatorios() {
   const pagamentos = paymentBreakdown(vendas);
   const maiorReceita = Math.max(...melhores.map((item) => item.receita), 1);
   const canceladas = vendas.filter((venda) => venda.status === "cancelada").length;
+  const [feedback, setFeedback] = useState("");
+  const [confirmando, setConfirmando] = useState(null);
 
   function exportarCsv() {
     const blob = new Blob(["\uFEFF" + salesToCsv(vendas)], {
@@ -27,6 +30,19 @@ function Relatorios() {
     link.download = "vendas.csv";
     link.click();
     URL.revokeObjectURL(url);
+    setFeedback("Histórico exportado em vendas.csv — é só abrir na planilha.");
+  }
+
+  function restaurar() {
+    resetDemo();
+    setConfirmando(null);
+    setFeedback("Dados de demonstração restaurados, como na primeira visita.");
+  }
+
+  function limpar() {
+    clearAll();
+    setConfirmando(null);
+    setFeedback("Livro-caixa zerado. Produtos, clientes e vendas foram apagados deste navegador.");
   }
 
   const indicadores = [
@@ -40,11 +56,18 @@ function Relatorios() {
 
   return (
     <section className="page">
-      <div className="stat-grid stat-grid-3">
+      {feedback ? (
+        <div className="feedback feedback-sucesso" role="status" aria-live="polite">
+          <CheckCircle2 size={16} aria-hidden />
+          {feedback}
+        </div>
+      ) : null}
+
+      <div className="stat-grid">
         {indicadores.map((item) => (
-          <article className="stat-card" key={item.label}>
-            <p className="stat-label">{item.label}</p>
-            <p className="stat-value">{item.value}</p>
+          <article className="ficha" key={item.label}>
+            <p className="ficha-label">{item.label}</p>
+            <p className="ficha-value">{item.value}</p>
           </article>
         ))}
       </div>
@@ -72,7 +95,11 @@ function Relatorios() {
               ))}
             </ul>
           ) : (
-            <p className="empty">Sem vendas concluídas para ranquear.</p>
+            <div className="empty">
+              <Trophy size={26} aria-hidden />
+              <strong>Pódio vazio</strong>
+              Sem vendas concluídas para ranquear ainda.
+            </div>
           )}
         </article>
 
@@ -102,7 +129,11 @@ function Relatorios() {
               </table>
             </div>
           ) : (
-            <p className="empty">Sem vendas concluídas ainda.</p>
+            <div className="empty">
+              <ReceiptText size={26} aria-hidden />
+              <strong>Caixa sem lançamentos</strong>
+              Sem vendas concluídas ainda.
+            </div>
           )}
         </article>
       </div>
@@ -120,12 +151,34 @@ function Relatorios() {
           <Button icon={Download} onClick={exportarCsv} disabled={!vendas.length}>
             Exportar vendas (CSV)
           </Button>
-          <Button variant="ghost" icon={RotateCcw} onClick={resetDemo}>
-            Restaurar demonstração
-          </Button>
-          <Button variant="danger-ghost" icon={Eraser} onClick={clearAll}>
-            Limpar todos os dados
-          </Button>
+          {confirmando === "restaurar" ? (
+            <button
+              type="button"
+              className="confirm-btn"
+              onClick={restaurar}
+              onBlur={() => setConfirmando(null)}
+            >
+              Substituir pelos dados de demonstração?
+            </button>
+          ) : (
+            <Button variant="ghost" icon={RotateCcw} onClick={() => setConfirmando("restaurar")}>
+              Restaurar demonstração
+            </Button>
+          )}
+          {confirmando === "limpar" ? (
+            <button
+              type="button"
+              className="confirm-btn"
+              onClick={limpar}
+              onBlur={() => setConfirmando(null)}
+            >
+              Apagar tudo mesmo?
+            </button>
+          ) : (
+            <Button variant="danger-ghost" icon={Eraser} onClick={() => setConfirmando("limpar")}>
+              Limpar todos os dados
+            </Button>
+          )}
         </div>
       </article>
     </section>

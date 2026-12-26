@@ -1,4 +1,4 @@
-import { Mail, Pencil, Phone, Plus, Search, Trash2, X } from "lucide-react";
+import { CheckCircle2, Mail, Pencil, Phone, Plus, Search, Trash2, UserRoundPlus, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import Button from "../Components/Button.jsx";
 import { useStore } from "../context/store.js";
@@ -12,6 +12,8 @@ function Clientes() {
   const [busca, setBusca] = useState("");
   const [form, setForm] = useState(null);
   const [erro, setErro] = useState("");
+  const [feedback, setFeedback] = useState("");
+  const [confirmandoExclusao, setConfirmandoExclusao] = useState(null);
   const totais = useMemo(() => customerTotals(vendas), [vendas]);
 
   const visiveis = useMemo(() => {
@@ -33,8 +35,17 @@ function Clientes() {
       telefone: form.telefone.trim(),
       email: form.email.trim(),
     });
+    setFeedback(
+      form.id ? `Ficha de "${form.nome.trim()}" atualizada.` : `"${form.nome.trim()}" entrou no fichário.`,
+    );
     setForm(null);
     setErro("");
+  }
+
+  function excluir(cliente) {
+    deleteCliente(cliente.id);
+    setConfirmandoExclusao(null);
+    setFeedback(`Ficha de "${cliente.nome}" retirada do fichário.`);
   }
 
   function campo(nome) {
@@ -70,6 +81,13 @@ function Clientes() {
             </Button>
           </div>
         </div>
+
+        {feedback ? (
+          <div className="feedback feedback-sucesso" role="status" aria-live="polite">
+            <CheckCircle2 size={16} aria-hidden />
+            {feedback}
+          </div>
+        ) : null}
 
         {form ? (
           <form className="form-grid" onSubmit={salvar}>
@@ -135,14 +153,26 @@ function Clientes() {
                       >
                         <Pencil size={15} aria-hidden />
                       </button>
-                      <button
-                        type="button"
-                        className="icon-btn danger"
-                        title="Excluir cliente"
-                        onClick={() => deleteCliente(cliente.id)}
-                      >
-                        <Trash2 size={15} aria-hidden />
-                      </button>
+                      {confirmandoExclusao === cliente.id ? (
+                        <button
+                          type="button"
+                          className="confirm-btn"
+                          onClick={() => excluir(cliente)}
+                          onBlur={() => setConfirmandoExclusao(null)}
+                        >
+                          Excluir mesmo?
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="icon-btn danger"
+                          title="Excluir cliente"
+                          aria-label={`Excluir ${cliente.nome}`}
+                          onClick={() => setConfirmandoExclusao(cliente.id)}
+                        >
+                          <Trash2 size={15} aria-hidden />
+                        </button>
+                      )}
                     </div>
                   </div>
                   {cliente.telefone ? (
@@ -160,7 +190,13 @@ function Clientes() {
             })}
           </div>
         ) : (
-          <p className="empty">Nenhum cliente encontrado.</p>
+          <div className="empty">
+            <UserRoundPlus size={26} aria-hidden />
+            <strong>Fichário sem essa ficha</strong>
+            {busca
+              ? `Nenhum cliente combina com "${busca}".`
+              : "Cadastre o primeiro cliente para acompanhar as compras dele."}
+          </div>
         )}
       </article>
     </section>

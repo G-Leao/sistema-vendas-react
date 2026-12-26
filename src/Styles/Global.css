@@ -1,19 +1,35 @@
+/*
+  Identidade "Balcão": caixa registradora antiga + livro-caixa de papelaria.
+  Papel creme pautado, verde-garrafa, latão e carimbo vermelho.
+  Números sempre em mono, como fita de caixa.
+*/
 :root {
-  --navy-950: #07152d;
-  --navy-900: #0a1f42;
-  --navy-800: #0f2d63;
-  --blue-600: #155eef;
-  --cyan-400: #38bdf8;
-  --amber-500: #f59e0b;
-  --red-600: #dc2626;
-  --green-600: #059669;
-  --ink: #101828;
-  --muted: #5b6b82;
-  --line: #dbe3ef;
-  --paper: #f4f7fb;
-  --surface: #ffffff;
-  --radius: 14px;
-  --shadow: 0 10px 30px rgba(7, 21, 45, 0.08);
+  --paper: #f3ecdc;
+  --paper-deep: #eadfc6;
+  --sheet: #fdfaf2;
+  --sheet-warm: #faf3e2;
+  --ink: #23201a;
+  --ink-soft: #4c4638;
+  --muted: #7a7260;
+  --line: #ddd2b8;
+  --rule: #e7ddc4;
+  --green-950: #10241b;
+  --green-900: #173528;
+  --green-800: #1e4634;
+  --green-600: #2e6b4f;
+  --brass: #c2913b;
+  --brass-bright: #e0aa4e;
+  --stamp: #b3402a;
+  --stamp-soft: #f7e3dc;
+  --amber-ink: #8a5a12;
+  --amber-soft: #f6e8c8;
+  --ok-ink: #1e5c40;
+  --ok-soft: #e2ecdd;
+  --radius: 6px;
+  --shadow-sheet: 0 1px 0 rgba(35, 32, 26, 0.05), 0 14px 28px -18px rgba(35, 32, 26, 0.45);
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-tape: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
 }
 
 * {
@@ -22,12 +38,18 @@
   box-sizing: border-box;
 }
 
+html {
+  scrollbar-color: var(--brass) var(--paper-deep);
+}
+
 body {
-  font-family:
-    Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
-    sans-serif;
-  background: var(--paper);
+  font-family: var(--font-ui);
   color: var(--ink);
+  /* Papel pautado de livro-caixa: linhas horizontais + margem vertical. */
+  background:
+    linear-gradient(90deg, transparent 0 71px, rgba(179, 64, 42, 0.16) 71px 72px, transparent 72px),
+    repeating-linear-gradient(180deg, transparent 0 31px, rgba(30, 70, 52, 0.07) 31px 32px),
+    var(--paper);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -43,7 +65,7 @@ button {
 
 button:disabled {
   cursor: not-allowed;
-  opacity: 0.55;
+  opacity: 0.5;
 }
 
 a {
@@ -51,11 +73,27 @@ a {
 }
 
 .mono {
-  font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  font-family: var(--font-tape);
   font-variant-numeric: tabular-nums;
 }
 
 :focus-visible {
-  outline: 2px solid var(--cyan-400);
+  outline: 3px solid var(--brass-bright);
   outline-offset: 2px;
+  border-radius: 3px;
+}
+
+::selection {
+  background: var(--brass-bright);
+  color: var(--green-950);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
